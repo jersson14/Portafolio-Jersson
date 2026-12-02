@@ -317,11 +317,11 @@ export const ask = (raw, { uiLang, lastProjectId, awaiting, solutionProblem } = 
       [['listar_certificaciones', '', `${certificationsData.length}`]],
     );
   }
-  if (/estudi(o|os|a|aste)\b|maestria|universidad|formacion|educacion|titulo|colegiad|\bcip\b|master|degree|university|education|study|studied/.test(t)) {
+  if (/estudi(o|os|a|aste)\b|maestria|magister|universidad|formacion|educacion|titulo|colegiad|\bcip\b|master|degree|university|education|study|studied/.test(t)) {
     return out(
       [text(L(lang,
-        'Ingeniero de Sistemas e Informática por la Universidad Tecnológica de los Andes, colegiado CIP 296777, y egresado de la Maestría en Ingeniería de Software de la Universidad Continental.',
-        'Systems and Informatics Engineer from Universidad Tecnológica de los Andes, licensed (CIP 296777), and completed the Master’s program in Software Engineering at Universidad Continental.')), links(cvLink(lang))],
+        'Jersson es Ingeniero de Sistemas e Informática por la Universidad Tecnológica de los Andes, colegiado CIP 296777, y Magíster en Ingeniería de Software. También cuenta con la certificación AWS Certified Cloud Practitioner.',
+        'Jersson is a Systems and Informatics Engineer from Universidad Tecnológica de los Andes, licensed (CIP 296777), and holds a Master’s degree in Software Engineering. He is also AWS Certified Cloud Practitioner.')), links(cvLink(lang), { label: 'LinkedIn', href: CONTACT.linkedin, kind: 'linkedin' })],
       [['obtener_perfil', L(lang, 'formación', 'education'), 'ok']],
     );
   }
@@ -340,8 +340,8 @@ export const ask = (raw, { uiLang, lastProjectId, awaiting, solutionProblem } = 
     return out(
       [
         text(L(lang,
-          'Jersson Corilla es ingeniero de sistemas colegiado, con más de 6 años de experiencia en arquitectura cloud, datos e IA aplicada. Diseña agentes y sistemas multiagente, soluciones RAG y GraphRAG, fine-tuning de LLM, integraciones MCP y automatizaciones para producción. Ha optimizado infraestructura AWS y desarrollado software para distintos sectores. Además, asesoró más de 10 tesis aprobadas exitosamente, desde la metodología hasta el análisis de datos y la validación técnica.',
-          'Jersson Corilla is a licensed systems engineer with over 6 years of experience in cloud architecture, data and applied AI. He designs agents and multi-agent systems, RAG and GraphRAG solutions, LLM fine-tuning, MCP integrations and production automation. He has optimized AWS infrastructure and built software for multiple sectors. He has also advised more than 10 successfully approved theses, from methodology through data analysis and technical validation.')),
+          'Jersson Corilla es Ingeniero de Sistemas e Informática, Magíster en Ingeniería de Software y AWS Certified Cloud Practitioner. Tiene más de 6 años de experiencia en arquitectura cloud, ingeniería de datos, desarrollo de software e IA generativa. Diseña agentes y sistemas multiagente, RAG avanzado y GraphRAG, fine-tuning de LLM, integraciones MCP y soluciones MLOps. En 2CLOUD redujo 25% los costos de infraestructura AWS y mejoró 40% la eficiencia del procesamiento ETL; también fue instructor de tecnologías, Python, Power BI y SQL. Ha asesorado más de 10 tesis aprobadas exitosamente, apoyando metodología, análisis de datos y validación técnica.',
+          'Jersson Corilla is a Systems and Informatics Engineer, holds a Master’s degree in Software Engineering, and is AWS Certified Cloud Practitioner. He has over 6 years of experience in cloud architecture, data engineering, software development and generative AI. He designs agents and multi-agent systems, advanced RAG and GraphRAG, LLM fine-tuning, MCP integrations and MLOps solutions. At 2CLOUD he reduced AWS infrastructure costs by 25% and improved ETL processing efficiency by 40%; he also taught technology, Python, Power BI and SQL. He has advised more than 10 successfully approved theses, supporting methodology, data analysis and technical validation.')),
         list(experienceData.filter((e) => e.current && !/derej|jacmezor/i.test(e.company)).map((e) => `${e.position[lang]} · ${e.company} (${e.period[lang]})`)),
         text(L(lang, 'Experiencia previa en docencia tecnológica, soporte TI y sistemas para el sector público y universitario.', 'Earlier work includes technology instruction, IT support and systems for public and university organizations.')),
         links({ label: 'LinkedIn', href: CONTACT.linkedin, kind: 'linkedin' }, cvLink(lang)),
