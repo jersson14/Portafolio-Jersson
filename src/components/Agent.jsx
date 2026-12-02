@@ -290,7 +290,11 @@ const Agent = ({ asked, initialQuery }) => {
 
     return resolve().then((res) => {
       if (mine !== session.current) return null;
-      memory.current = { lastProjectId: res.lastProjectId ?? memory.current.lastProjectId, awaiting: res.awaiting };
+      memory.current = {
+        lastProjectId: res.lastProjectId ?? memory.current.lastProjectId,
+        awaiting: res.awaiting,
+        solutionProblem: res.solutionProblem,
+      };
       history.current = [...history.current, { role: 'assistant', content: toPlain(res).slice(0, 1200) }];
       setMessages((m) => [...m, { role: 'agent', ...res, key: `a${m.length}` }]);
       setThinking(false);

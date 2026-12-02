@@ -39,8 +39,8 @@ const cvLink = (lang) => ({ label: L(lang, 'Descargar CV (PDF)', 'Download CV (P
 
 export const suggestions = (lang) =>
   lang === 'es'
-    ? ['Tengo una farmacia, ¿qué me recomiendas?', 'Evaluar una vacante', '¿Qué proyectos usan IA?', 'Dame un tour', '¿Cuánto cuesta un sistema?']
-    : ['I run a pharmacy, what do you recommend?', 'Match a job offer', 'Which projects use AI?', 'Give me a tour', 'How much does a system cost?'];
+    ? ['Quiero planificar un software', 'Quiero una solución con IA', 'Tengo una farmacia, ¿qué me recomiendas?', 'Evaluar una vacante', '¿Cuánto cuesta un sistema?']
+    : ['I want to plan a software solution', 'I want an AI solution', 'I run a pharmacy, what do you recommend?', 'Match a job offer', 'How much does a system cost?'];
 
 export const tourSteps = (lang) => [
   { id: 'home', text: L(lang, 'Jersson Corilla: ingeniero de sistemas, arquitectura cloud e IA aplicada.', 'Jersson Corilla: systems engineer, cloud architecture and applied AI.') },
@@ -122,7 +122,7 @@ const projectAnswer = (p, raw, lang) => {
   return blocks;
 };
 
-export const ask = (raw, { uiLang, lastProjectId, awaiting } = {}) => {
+export const ask = (raw, { uiLang, lastProjectId, awaiting, solutionProblem } = {}) => {
   const lang = detectLang(raw, uiLang);
   const t = norm(raw);
   const named = findProjects(raw);
@@ -139,6 +139,36 @@ export const ask = (raw, { uiLang, lastProjectId, awaiting } = {}) => {
       const r = matchJob(raw, lang);
       return out(r.blocks, r.trace, { awaiting: r.awaiting });
     }
+  }
+
+  if (awaiting === 'solution_problem') {
+    if (/^(no|nada|cancelar|olvidalo|olvidalo gracias|exit|cancel)\b/.test(t)) {
+      return out([text(L(lang, 'De acuerdo. Cuando quieras planificar una solución, cuéntame qué proceso necesitas mejorar.', 'Of course. Whenever you want to plan a solution, tell me what process you need to improve.'))], [['cerrar_descubrimiento', '', 'ok']]);
+    }
+    return out(
+      [text(L(lang,
+        `Entiendo: quieres resolver “${raw.slice(0, 240)}”. Para orientarte bien, ¿quiénes usarán la solución y desde dónde: web, celular o ambos? Si requiere conectarse con otros sistemas, también puedes mencionarlos.`,
+        `Got it: you want to solve “${raw.slice(0, 240)}”. To guide you well, who will use the solution and where: web, mobile or both? If it needs to connect to other systems, you can mention those too.`))],
+      [['definir_usuarios_y_canales', '', 'siguiente dato']],
+      { awaiting: 'solution_context', solutionProblem: raw.slice(0, 400) },
+    );
+  }
+
+  if (awaiting === 'solution_context') {
+    const brief = solutionProblem || 'una solución de software o IA';
+    const details = raw.slice(0, 400);
+    const message = L(lang,
+      `Hola Jersson, quiero planificar una solución de software o IA. Necesidad: ${brief}. Usuarios, canales e integraciones: ${details}. ¿Podemos revisar el alcance?`,
+      `Hi Jersson, I would like to plan a software or AI solution. Need: ${brief}. Users, channels and integrations: ${details}. Can we discuss the scope?`);
+    return out(
+      [
+        text(L(lang,
+          `Resumen inicial: ${brief}. Usuarios, canales e integraciones: ${details}. Con esto ya se puede conversar sobre el alcance y revisar si algún proyecto existente sirve como punto de partida.`,
+          `Initial brief: ${brief}. Users, channels and integrations: ${details}. This is a useful starting point to discuss scope and check whether an existing project is a good reference.`)),
+        links(whatsapp(lang, message, L(lang, 'Continuar por WhatsApp', 'Continue on WhatsApp'))),
+      ],
+      [['resumir_alcance', '', 'listo']],
+    );
   }
 
   /* ── Acciones sobre la página ── */
@@ -232,6 +262,20 @@ export const ask = (raw, { uiLang, lastProjectId, awaiting } = {}) => {
   }
   if (target) return out(projectAnswer(target, raw, lang), [['buscar_proyectos', raw.slice(0, 40), '1']]);
 
+  /* ── Descubrimiento de software o solución IA ── */
+  if (/\bsoftware\b|\bsistema\b|\baplicacion\b|\bapp\b|\bplataforma\b|\bsolucion\b|\binteligencia artificial\b|\bia\b|\bai\b|automatiz/.test(t)
+    && /quiero|necesito|busco|plan|idea|crear|desarroll|implementar|diseñ|disen|solucion|recomend|cotiz|mejorar|automatiz|tipo|para|help me|build|create|develop|need|want/.test(t)) {
+    return out(
+      [text(L(lang,
+        'Jersson desarrolla software a medida y soluciones de IA. Puedo ayudarte a definir el alcance y revisar si algún proyecto del portafolio sirve como referencia. ¿Qué problema o proceso quieres resolver? Puede ser un sistema web o móvil, gestión de un negocio, automatización, analítica de datos o una solución con IA.',
+        'Jersson builds custom software and AI solutions. I can help define the scope and check whether a portfolio project is a useful reference. What problem or process do you want to solve? It could be a web or mobile system, business management, automation, data analytics or an AI solution.'))],
+      [['explorar_solucion', '', 'alcance']],
+      { awaiting: 'solution_problem', chips: L(lang,
+        ['Sistema web o móvil', 'Gestión de negocio', 'Automatización con IA'],
+        ['Web or mobile system', 'Business management', 'AI automation']) },
+    );
+  }
+
   /* ── Tecnologías ── */
   if (terms.length) {
     const ev = terms.map(evidence);
@@ -281,15 +325,28 @@ export const ask = (raw, { uiLang, lastProjectId, awaiting } = {}) => {
       [['obtener_perfil', L(lang, 'formación', 'education'), 'ok']],
     );
   }
-  if (/experiencia|experience|trabaj|\bwork|empleo|\bjob|anos|years|carrera|career/.test(t)) {
+  if (/tesis|thesis|investigacion academica|academic research|asesoria academica/.test(t)) {
     return out(
       [
-        text(L(lang, 'Más de 6 años de experiencia. Hoy está en:', 'Over 6 years of experience. Current roles:')),
-        list(experienceData.filter((e) => e.current).map((e) => `${e.position[lang]} · ${e.company} (${e.period[lang]})`)),
-        text(L(lang, 'Antes:', 'Previously:')),
-        list(experienceData.filter((e) => !e.current).slice(0, 3).map((e) => `${e.position[lang]} · ${e.company.split(' - ')[0]} (${e.period[lang]})`)),
+        text(L(lang,
+          'Jersson ha asesorado más de 10 tesis con aprobación exitosa. Acompaña el diseño metodológico, el procesamiento y análisis de datos y la validación técnica de resultados, con rigor académico y dominio de ingeniería de software.',
+          'Jersson has advised more than 10 theses that were successfully approved. He supports research methodology, data processing and analysis, and technical validation of results, combining academic rigor with software engineering.')),
+        links({ label: 'LinkedIn', href: CONTACT.linkedin, kind: 'linkedin' }, cvLink(lang)),
       ],
-      [['listar_experiencia', '', `${experienceData.length}`]],
+      [['asesoria_academica', '', '10+ tesis']],
+    );
+  }
+  if (/experiencia|experience|trayectoria|career path|trabaj|\bwork|empleo|\bjob|anos|years|carrera|career/.test(t)) {
+    return out(
+      [
+        text(L(lang,
+          'Jersson Corilla es ingeniero de sistemas colegiado, con más de 6 años de experiencia en arquitectura cloud, datos e IA aplicada. Diseña agentes y sistemas multiagente, soluciones RAG y GraphRAG, fine-tuning de LLM, integraciones MCP y automatizaciones para producción. Ha optimizado infraestructura AWS y desarrollado software para distintos sectores. Además, asesoró más de 10 tesis aprobadas exitosamente, desde la metodología hasta el análisis de datos y la validación técnica.',
+          'Jersson Corilla is a licensed systems engineer with over 6 years of experience in cloud architecture, data and applied AI. He designs agents and multi-agent systems, RAG and GraphRAG solutions, LLM fine-tuning, MCP integrations and production automation. He has optimized AWS infrastructure and built software for multiple sectors. He has also advised more than 10 successfully approved theses, from methodology through data analysis and technical validation.')),
+        list(experienceData.filter((e) => e.current && !/derej|jacmezor/i.test(e.company)).map((e) => `${e.position[lang]} · ${e.company} (${e.period[lang]})`)),
+        text(L(lang, 'Experiencia previa en docencia tecnológica, soporte TI y sistemas para el sector público y universitario.', 'Earlier work includes technology instruction, IT support and systems for public and university organizations.')),
+        links({ label: 'LinkedIn', href: CONTACT.linkedin, kind: 'linkedin' }, cvLink(lang)),
+      ],
+      [['resumir_trayectoria', '', '6+ años']],
     );
   }
   if (/servicio|service|ofrece|offer/.test(t)) {
@@ -309,8 +366,8 @@ export const ask = (raw, { uiLang, lastProjectId, awaiting } = {}) => {
           `Soy el agente de este portafolio. Corro en tu navegador: indexo ${docCount} documentos con BM25, elijo una herramienta y actúo sobre la página. Esta respuesta salió de mi motor local, sin LLM.`,
           `I am this portfolio's agent. I run in your browser: I index ${docCount} documents with BM25, pick a tool and act on the page. This answer came from my local engine, without an LLM.`)
         : L(lang,
-          'Jersson Corilla es ingeniero de sistemas colegiado, AWS Certified Cloud Practitioner y fundador de DereJ-IA. Trabaja en arquitectura cloud, ingeniería de datos e IA aplicada (RAG).',
-          'Jersson Corilla is a licensed systems engineer, AWS Certified Cloud Practitioner and founder of DereJ-IA, working on cloud architecture, data engineering and applied AI (RAG).'))],
+          'Jersson Corilla es ingeniero de sistemas colegiado y AWS Certified Cloud Practitioner. Se especializa en arquitectura cloud, ingeniería de datos e IA generativa: RAG avanzado, agentes, GraphRAG, fine-tuning e integración MCP. También ha asesorado más de 10 tesis con aprobación exitosa.',
+          'Jersson Corilla is a licensed systems engineer and AWS Certified Cloud Practitioner. He specializes in cloud architecture, data engineering and generative AI: advanced RAG, agents, GraphRAG, fine-tuning and MCP integration. He has also advised more than 10 successfully approved theses.'))],
       [['obtener_perfil', '', 'ok']],
       aboutBot ? {} : { chips: suggestions(lang).slice(1, 4) },
     );

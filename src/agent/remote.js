@@ -2,7 +2,10 @@
 import { CONTACT, waLink } from './knowledge';
 
 /* Estas herramientas son exactas y verificables: siempre se resuelven en local. */
-const LOCAL_TOOLS = new Set(['evaluar_vacante', 'extraer_requisitos', 'iniciar_tour', 'cambiar_idioma']);
+const LOCAL_TOOLS = new Set([
+  'evaluar_vacante', 'extraer_requisitos', 'iniciar_tour', 'cambiar_idioma',
+  'explorar_solucion', 'definir_usuarios_y_canales', 'resumir_alcance', 'cerrar_descubrimiento',
+]);
 export const isLocalOnly = (res) => LOCAL_TOOLS.has(res.trace[0]?.[0]);
 
 let status;
